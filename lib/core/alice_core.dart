@@ -24,13 +24,26 @@ class AliceCore {
   /// shows an app bar button that runs it; throwing marks the send as failed.
   final Future<void> Function(AliceHttpCall aliceHttpCall)? sendToComputerAction;
 
+  /// Optional hook run once per call when it has finished (response or error),
+  /// e.g. to export calls to an automated test tool. Errors it throws are ignored.
+  final void Function(AliceHttpCall aliceHttpCall)? onCallFinished;
+
   GlobalKey<NavigatorState> _navigatorKey;
   bool _isInspectorOpened = false;
   StreamSubscription? _callsSubscription;
 
   /// Creates alice core instance
   AliceCore(this._navigatorKey, this.customColors,
-      [this.quickShareAction, this.sendToComputerAction]);
+      [this.quickShareAction, this.sendToComputerAction, this.onCallFinished]);
+
+  void _finished(AliceHttpCall call) {
+    if (onCallFinished == null) return;
+    try {
+      onCallFinished!(call);
+    } catch (e) {
+      print("Alice onCallFinished failed: $e");
+    }
+  }
 
   /// Dispose subjects and subscriptions
   void dispose() {
@@ -69,6 +82,7 @@ class AliceCore {
   /// Add alice http call to calls subject
   void addCall(AliceHttpCall call) {
     callsSubject.add([...callsSubject.value, call]);
+    if (!call.loading && call.response != null) _finished(call); // http package: request + response at once
   }
 
   /// Add error to exisng alice http call
@@ -106,6 +120,7 @@ class AliceCore {
     }
 
     callsSubject.add([...callsSubject.value]);
+    _finished(selectedCall);
   }
 
   /// Add alice http call to calls subject
@@ -113,6 +128,7 @@ class AliceCore {
     assert(aliceHttpCall.request != null, "Http call request can't be null");
     assert(aliceHttpCall.response != null, "Http call response can't be null");
     callsSubject.add([...callsSubject.value, aliceHttpCall]);
+    _finished(aliceHttpCall);
   }
 
   /// Remove all calls from calls subject

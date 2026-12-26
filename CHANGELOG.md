@@ -1,3 +1,9 @@
+## [Unreleased]
+- Added `onCallFinished` hook (`Alice(onCallFinished: ...)`), called once per finished call.
+- Added `AliceQaLog`: prints finished calls as `QA_HTTP` log lines for automated tests (secrets masked).
+- Added `AliceQaMock`: Dio interceptor that fakes API answers from a rules file, for automated tests.
+- `AliceHttpCall.toJson()`; faked calls are marked `mocked`.
+
 ## [3.10.0]
 - Bump dependencies
 

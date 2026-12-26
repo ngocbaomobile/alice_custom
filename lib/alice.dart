@@ -13,6 +13,8 @@ import 'package:flutter/widgets.dart';
 import 'package:share_plus/share_plus.dart';
 
 export 'package:alice_lightweight/utils/alice_custom_colors.dart';
+export 'package:alice_lightweight/utils/alice_qa_log.dart';
+export 'package:alice_lightweight/utils/alice_qa_mock.dart';
 
 class Alice {
   /// Should inspector use dark theme
@@ -48,6 +50,7 @@ class Alice {
     void Function(AliceHttpCall aliceHttpCall)? quickShareAction,
     Future<void> Function(AliceHttpCall aliceHttpCall)? sendToComputerAction,
     void Function(String text)? onTextCopied,
+    void Function(AliceHttpCall aliceHttpCall)? onCallFinished,
   }) {
     AliceCopyHook.onCopied = onTextCopied;
     final defaultQuickShareAction = (call) {
@@ -63,6 +66,7 @@ class Alice {
       customColors,
       quickShareAction ?? defaultQuickShareAction,
       sendToComputerAction,
+      onCallFinished,
     );
     final httpClientAdapter = AliceHttpClientAdapter(aliceCore);
     final httpAdapter = AliceHttpAdapter(aliceCore);

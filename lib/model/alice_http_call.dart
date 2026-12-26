@@ -26,6 +26,26 @@ class AliceHttpCall {
     loading = false;
   }
 
+  /// Plain map of this call (for tests / log export). Values are not masked here:
+  /// use [AliceQaLog] to emit it with secrets removed.
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'client': client,
+        'method': method,
+        'url': uri.isNotEmpty ? uri : '${secure ? 'https' : 'http'}://$server$endpoint',
+        'status': response?.status,
+        'duration_ms': duration,
+        'request_time': request?.time.millisecondsSinceEpoch,
+        'response_time': response?.time.millisecondsSinceEpoch,
+        'request_body': request?.body,
+        'response_body': response?.body,
+        if (error != null) 'error': error!.error?.toString(),
+        // answered by AliceQaMock (a fault faked on purpose by the test tool)
+        if ((request?.headers ?? const {}).containsKey('x-qa-mocked') ||
+            (response?.headers ?? const {}).containsKey('x-qa-mocked'))
+          'mocked': true,
+      };
+
   String getCurlCommand() {
     if (request == null) {
       return '';
